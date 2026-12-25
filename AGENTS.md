@@ -50,13 +50,15 @@ ccstatusline can be run directly from source during local development; compiling
 - **Claude Code using a Bun-compiled standalone binary**: if `settings.json` points to a compiled executable such as `~/.local/bin/ccstatusline` (produced by `bun build --compile`), source changes do **not** take effect until you recompile and replace that executable:
   ```bash
   new=$(mktemp ~/.local/bin/ccstatusline.XXXXXX) \
-    && bun build --compile --bytecode --format=esm --outfile="$new" src/ccstatusline.ts \
+    && bunx bun@1.3.13 build --compile --bytecode --format=esm --outfile="$new" src/ccstatusline.ts \
     && chmod 755 "$new" \
+    && "$new" --version </dev/null | grep . \
     && cp ~/.local/bin/ccstatusline ~/.local/bin/ccstatusline.bak.$(date +%Y%m%d) \
     && mv "$new" ~/.local/bin/ccstatusline \
     || { rm -f "$new"; false; }
   ```
   Replace `~/.local/bin/ccstatusline` atomically, so a status-line run that starts during the deploy, or another session deploying at the same time, never executes a partial file.
+  Compile with Bun 1.3.13: a `--bytecode` binary built by Bun 1.4.0 prints nothing and still exits 0, which leaves the status line blank. The `--version` check stops such a binary from being installed.
   `--bytecode` saves parsing the bundle on every status-line run, about a quarter of a render's CPU. It needs `--format=esm` because yoga-layout, which ink pulls in, uses top-level await. After building, open the TUI once (run the binary with no stdin) to confirm it still starts.
 - **Publishing / distribution**: run `bun run build` to produce `dist/ccstatusline.js`. The npm package's `bin` entry and `files` array both reference `dist/ccstatusline.js`, and `prepublishOnly` runs the build automatically.
 - **Project convention**: After a feature is implemented and verified, deliver it to `~/.local/bin/ccstatusline` by compiling and replacing the standalone binary (see the steps above). Do this automatically unless the user explicitly asks otherwise.
