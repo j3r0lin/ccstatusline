@@ -18,18 +18,10 @@ import {
 import type { CustomCommandRequest } from './utils/custom-command';
 import { prefetchCustomCommands } from './utils/custom-command';
 import {
-    DEV_SERVER_REFRESH_FLAG,
-    refreshDevServerCacheFromCli
-} from './utils/dev-servers';
-import {
     GIT_REVIEW_REFRESH_FLAG,
     refreshGitReviewCacheFromCli
 } from './utils/git-review-cache';
 import { handleHookInput } from './utils/hook-handler';
-import {
-    JIRA_ISSUE_REFRESH_FLAG,
-    refreshJiraIssueCacheFromCli
-} from './utils/jira-issue-cache';
 import { getTranscriptAnalysis } from './utils/jsonl';
 import {
     MAGPIE_SERVED_REFRESH_FLAG,
@@ -48,7 +40,6 @@ import {
     renderStatusLine
 } from './utils/renderer';
 import { advanceGlobalSeparatorIndex } from './utils/separator-index';
-import { runMarkCommand } from './utils/session-marks';
 import { getSkillsMetrics } from './utils/skills';
 import {
     getWidgetSpeedWindowSeconds,
@@ -358,39 +349,6 @@ function handleGitReviewRefresh(): boolean {
     return true;
 }
 
-function handleJiraIssueRefresh(): boolean {
-    const flagIndex = process.argv.indexOf(JIRA_ISSUE_REFRESH_FLAG);
-    if (flagIndex === -1) {
-        return false;
-    }
-
-    const key = process.argv[flagIndex + 1];
-    const lockPath = process.argv[flagIndex + 2];
-    if (!key || !lockPath) {
-        return true;
-    }
-
-    refreshJiraIssueCacheFromCli(key, lockPath);
-    return true;
-}
-
-function handleDevServerRefresh(): boolean {
-    const flagIndex = process.argv.indexOf(DEV_SERVER_REFRESH_FLAG);
-    if (flagIndex === -1) {
-        return false;
-    }
-
-    const transcriptPath = process.argv[flagIndex + 1];
-    if (!transcriptPath) {
-        return true;
-    }
-
-    // The hook spawns this with no lock and lets the child take one itself.
-    const lockPath = process.argv[flagIndex + 2];
-    refreshDevServerCacheFromCli(transcriptPath, { lockPath: lockPath?.endsWith('.refresh.lock') ? lockPath : undefined });
-    return true;
-}
-
 function handleMagpieServedRefresh(): boolean {
     const flagIndex = process.argv.indexOf(MAGPIE_SERVED_REFRESH_FLAG);
     if (flagIndex === -1) {
@@ -420,37 +378,10 @@ async function handleModelPricesRefresh(): Promise<boolean> {
     return true;
 }
 
-function handleMark(): boolean {
-    if (process.argv[2] !== 'mark') {
-        return false;
-    }
-
-    const result = runMarkCommand(process.argv.slice(3));
-    // Resolve a declared server now rather than on the next minute's refresh.
-    if (result.devChanged && result.transcriptPath) {
-        refreshDevServerCacheFromCli(result.transcriptPath);
-    }
-    (result.exitCode === 0 ? console.log : console.error)(result.message);
-    process.exitCode = result.exitCode;
-    return true;
-}
-
 async function main() {
-    if (handleMark()) {
-        return;
-    }
-
     // Detached cache refreshes re-enter this executable without reading stdin
     // or loading user settings. This mode intentionally emits no output.
     if (handleGitReviewRefresh()) {
-        return;
-    }
-
-    if (handleJiraIssueRefresh()) {
-        return;
-    }
-
-    if (handleDevServerRefresh()) {
         return;
     }
 

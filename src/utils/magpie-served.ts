@@ -19,7 +19,7 @@ import path from 'node:path';
 // magpie writes the route group it was asked for (e.g. `auto-sonnet`) into each
 // reply's `message.model`, so a transcript alone cannot say which model served a
 // step. magpie's own log can: its `response_id` equals the transcript's
-// `message.id`. This cache holds that mapping, shaped after jira-issue-cache.ts:
+// `message.id`. This cache holds that mapping:
 // rendering only reads the file, and a detached child of this program refreshes it.
 
 interface ServedEntry {

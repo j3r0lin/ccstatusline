@@ -29,7 +29,6 @@ export const WIDGET_MANIFEST: WidgetManifestEntry[] = [
     { type: 'git-clean-status', create: () => new widgets.GitCleanStatusWidget() },
     { type: 'git-root-dir', create: () => new widgets.GitRootDirWidget() },
     { type: 'git-review', create: () => new widgets.GitPrWidget() },
-    { type: 'jira-issue', create: () => new widgets.JiraIssueWidget() },
     { type: 'git-ci-status', create: () => new widgets.GitCiStatusWidget() },
     { type: 'git-worktree', create: () => new widgets.GitWorktreeWidget() },
     { type: 'git-status', create: () => new widgets.GitStatusWidget() },
@@ -110,7 +109,6 @@ export const WIDGET_MANIFEST: WidgetManifestEntry[] = [
     { type: 'compaction-counter', create: () => new widgets.CompactionCounterWidget() },
     { type: 'usage-projection', create: () => new widgets.UsageProjectionWidget() },
     { type: 'last-prompt', create: () => new widgets.LastPromptWidget() },
-    { type: 'dev-server', create: () => new widgets.DevServerWidget() },
     { type: 'idle', create: () => new widgets.IdleWidget() },
     { type: 'cache-timer', create: () => new widgets.CacheTimerWidget() }
 ];
